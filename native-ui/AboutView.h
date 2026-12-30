@@ -34,40 +34,13 @@ class AboutView final:public Component {
     void idle(){updateTitle=tr("Atualizações","Updates","Actualizaciones");updateText=tr("Você está usando a versão ","You are using version ","Estás usando la versión ")+JUCEApplication::getInstance()->getApplicationVersion()+".";}
     void toggleLicences(){expanded=!expanded;if(auto* window=dynamic_cast<DialogWindow*>(getTopLevelComponent())){auto* display=Desktop::getInstance().getDisplays().getDisplayForRect(window->getBounds());int height=expanded?760:470;if(display)height=std::min(height,display->userArea.getHeight()-60);window->setContentComponentSize(getWidth(),height);}else setSize(getWidth(),expanded?760:470);resized();repaint();}
 public:
-    // Busca e download rodam fora da tela; o resultado volta pela fila de mensagens.
+    // A busca roda fora da tela; o resultado volta pela fila de mensagens.
     struct Worker final:juce::Thread{Worker():juce::Thread("zlplay-update"){}std::function<void(Worker&)> task;void run()override{if(task)task(*this);}~Worker()override{stopThread(12000);}};
     UpdateInfo found;Worker worker;
     void status(const String& title_,const String& text_,const String& button,bool enabled=true){updateTitle=title_;updateText=text_;updateButton.setButtonText(button);updateButton.setEnabled(enabled);repaint();}
     String searchLabel()const{return tr("Procurar atualização","Check for updates","Buscar actualización");}
-    static void postProgress(juce::Component::SafePointer<AboutView> safe,int percent){juce::MessageManager::callAsync([safe,percent]{if(safe!=nullptr&&percent>=0){safe->updateText=juce::String(percent)+"%";safe->repaint();}});}
-    static void postFinished(juce::Component::SafePointer<AboutView> safe,juce::File file){juce::MessageManager::callAsync([safe,file]{if(safe!=nullptr)safe->askToInstall(file);});}
-    void download(){
-        if(worker.isThreadRunning())return;
-        status(tr("Baixando a versão ","Downloading version ","Descargando la versión ")+found.version,tr("Não feche esta janela.","Do not close this window.","No cierres esta ventana."),tr("Baixando…","Downloading…","Descargando…"),false);
-        auto safe=Component::SafePointer<AboutView>(this);const auto info=found;
-        worker.task=[safe,info](Worker& thread){
-            int shown=-1;
-            std::function<bool(int)> keepGoing=[&thread,&shown,safe](int percent){
-                if(percent!=shown){shown=percent;postProgress(safe,percent);}
-                return !thread.threadShouldExit();};
-            auto file=downloadInstaller(info,juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("ZLPlay-atualizacao"),keepGoing);
-            if(!thread.threadShouldExit())postFinished(safe,file);
-        };
-        worker.startThread();
-    }
-    void askToInstall(const File& file){
-        if(!file.existsAsFile()){status(tr("Não foi possível baixar","Download failed","No se pudo descargar"),tr("Verifique a internet e tente de novo.","Check your internet connection and try again.","Verifica tu conexión e inténtalo de nuevo."),tr("Atualizar agora","Update now","Actualizar ahora"));return;}
-        status(tr("Versão baixada: ","Version downloaded: ","Versión descargada: ")+found.version,tr("O ZL Play fecha para instalar.","ZL Play closes to install.","ZL Play se cierra para instalar."),tr("Instalar","Install","Instalar"));
-        ready=file;
-        AlertWindow::showOkCancelBox(MessageBoxIconType::QuestionIcon,tr("Instalar atualização","Install update","Instalar actualización"),
-            tr("Instalar a versão ","Install version ","¿Instalar la versión ")+found.version+tr(" agora? O ZL Play será fechado."," now? ZL Play will close."," ahora? ZL Play se cerrará."),
-            tr("Instalar","Install","Instalar"),tr("Depois","Later","Después"),this,
-            ModalCallbackFunction::create([safe=Component::SafePointer<AboutView>(this)](int yes){if(safe&&yes&&safe->onInstall)safe->onInstall(safe->ready);}));
-    }
-    File ready;
-    void pressed(){if(ready.existsAsFile())askToInstall(ready);else if(found.newer)download();else search();}
+    void pressed(){if(found.newer)URL("https://github.com/1bytelabs/zl-play/releases/tag/v"+found.version).launchInDefaultBrowser();else search();}
 public:
-    std::function<void(juce::File)> onInstall;
     void search(){
         if(worker.isThreadRunning())return;
         status(tr("Procurando…","Checking…","Buscando…"),{},searchLabel(),false);
@@ -76,9 +49,9 @@ public:
         worker.startThread();
     }
     void showResult(const UpdateInfo& info){
-        found=info;ready=File();
+        found=info;
         if(!info.ok)status(tr("Não foi possível procurar agora","Could not check right now","No fue posible buscar ahora"),tr("Verifique a internet e tente de novo.","Check your internet connection and try again.","Verifica tu conexión e inténtalo de nuevo."),searchLabel());
-        else if(info.newer)status(tr("Versão nova disponível: ","New version available: ","Nueva versión disponible: ")+info.version,info.notes,tr("Atualizar agora","Update now","Actualizar ahora"));
+        else if(info.newer)status(tr("Versão nova disponível: ","New version available: ","Nueva versión disponible: ")+info.version,tr("Atualizar agora abre a página da versão no GitHub.","Update now opens the release page on GitHub.","Actualizar ahora abre la página de la versión en GitHub."),tr("Atualizar agora","Update now","Actualizar ahora"));
         else status(tr("Você está na versão mais recente","You are on the latest version","Tienes la versión más reciente"),tr("Versão ","Version ","Versión ")+JUCEApplication::getInstance()->getApplicationVersion(),searchLabel());
     }
     explicit AboutView(Preferences& p):preferences(p),sources(tr("Abrir pasta das licenças e fontes","Open licenses and source folder","Abrir carpeta de licencias y fuentes")),
