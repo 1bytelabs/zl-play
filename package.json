@@ -1,0 +1,9 @@
+{
+  "name": "zl-play",
+  "description": "Dependências do controle remoto do ZL Play",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

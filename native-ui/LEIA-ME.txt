@@ -1,0 +1,14 @@
+﻿ZL Play 0.2.18
+
+Programa gratuito da 1Byte Labs. Não precisa de licença nem de ativação.
+Abra pelo atalho ZL Play.
+
+Pads: o ZL Play não inclui banco de pads. Importe os seus em
+Configurações > Geral > Sons personalizados (12 notas, até 60 s cada).
+
+Ao desinstalar, as preferências do programa neste computador são removidas.
+
+As licenças dos componentes e o código-fonte correspondente estão na pasta
+licenses, dentro da pasta do programa.
+
+Apoie o projeto: https://livepix.gg/1bytelabs

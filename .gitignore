@@ -1,0 +1,38 @@
+# Ferramentas, dependências e resultados de compilação
+node_modules/
+tools/
+.cache/
+dist/
+build/
+native/bin/
+native/speech/*
+!native/speech/README.md
+!native/speech/*LICENSE*.txt
+*.exe
+*.dll
+*.bin
+*.obj
+*.pdb
+*.zip
+*.log
+*.bak
+
+# Credenciais
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+
+# Projetos e áudios de usuários (os sons que acompanham o programa ficam)
+*.rpp
+*.zlplay
+*.zlset
+*.zlplaylibrary
+*.wav
+*.mp3
+!app/Meuclick.wav
+!app/shaker/closed.wav
+!app/guide-banks/**/*.mp3
