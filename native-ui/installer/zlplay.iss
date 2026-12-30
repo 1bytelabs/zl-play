@@ -1,6 +1,6 @@
 ﻿; ZL Play: copia do modelo Marca_ZL\Padrao_Instalador\modelo\instalador-zl.iss com os dados do programa.
 #define Nome     "ZL Play"
-#define Versao   "0.2.18"
+#define Versao   "0.2.19"
 #define Exe      "ZLPlay.exe"
 #define Tamanho  "@TAMANHO@"
 #define Ext      "zlplay"

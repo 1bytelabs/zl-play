@@ -20,14 +20,14 @@ if($hasRepo){
     $sourceTree=(& git @sourceGit write-tree).Trim()
     $revision="workspace-$sourceTree (base 9303e921ed79337fe22d513b2034136390c5db0d, sem commit)"
 }
-$output=Join-Path $taskRoot 'dist/ZLPlay-0.2.18'
+$output=Join-Path $taskRoot 'dist/ZLPlay-0.2.19'
 $payload=Join-Path $output 'payload'
 $licenses=Join-Path $payload 'licenses'
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null
 $built=Join-Path $taskRoot 'tools/native-ui-release-build/zlplay-native-prototype_artefacts/Release'
 $qa=Join-Path $taskRoot 'tools/native-ui-build/zlplay-native-prototype_artefacts/Release'
 $binary=Join-Path $built 'ZLPlay.exe'
-if((Get-Item -LiteralPath $binary).VersionInfo.FileVersion -ne '0.2.18'){throw 'O executável deve ter a versão 0.2.18.'}
+if((Get-Item -LiteralPath $binary).VersionInfo.FileVersion -ne '0.2.19'){throw 'O executável deve ter a versão 0.2.19.'}
 $cache=Get-Content (Join-Path $taskRoot 'tools/native-ui-release-build/CMakeCache.txt') -Raw
 if($cache -notmatch 'ZLPLAY_RELEASE:BOOL=ON'){throw 'Este pacote exige a compilação de distribuição (-Release).'}
 Copy-Item -LiteralPath $binary -Destination $payload
@@ -70,7 +70,7 @@ foreach($module in @('juce_core','juce_events','juce_data_structures','juce_grap
 if($LASTEXITCODE -ne 0){throw 'Falha ao arquivar os fontes correspondentes.'}
 if(-not $hasRepo){Remove-Item -LiteralPath $snapshotGit -Recurse -Force -ErrorAction SilentlyContinue}
 @"
-ZLPlay 0.2.18
+ZLPlay 0.2.19
 Source commit: $revision
 CorrespondingSource.zip contains the exact committed source snapshot.
 Free software distributed under AGPL-3.0-only.
@@ -82,13 +82,13 @@ Copy-Item -LiteralPath (Join-Path $taskRoot 'native-ui/LEIA-ME.txt') -Destinatio
 $compiler=Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
 if(!(Test-Path -LiteralPath $compiler)){throw 'Inno Setup 6 ausente.'}
 # instalador no padrao dos programas ZL (native-ui/installer/zlplay.iss)
-& (Join-Path $PSScriptRoot 'make-installer-side.ps1') -Versao '0.2.18'
+& (Join-Path $PSScriptRoot 'make-installer-side.ps1') -Versao '0.2.19'
 $mb=[math]::Ceiling((Get-ChildItem -LiteralPath $payload -Recurse -File | Measure-Object Length -Sum).Sum/1MB)
 $iss=Join-Path $taskRoot 'native-ui/installer/zlplay.iss'
 $gerado=Join-Path $taskRoot 'native-ui/installer/zlplay.build.iss'
 [IO.File]::WriteAllText($gerado,([IO.File]::ReadAllText($iss).Replace('@TAMANHO@',"$mb MB")),(New-Object Text.UTF8Encoding($true)))
-$installer=Join-Path $output 'ZLPlay-Setup-0.2.18.exe'
-& $compiler '/Qp' "/DPublish=$payload" "/DSaida=$output" "/DIcone=$(Join-Path $taskRoot 'native-ui/icon.ico')" '/FZLPlay-Setup-0.2.18' $gerado
+$installer=Join-Path $output 'ZLPlay-Setup-0.2.19.exe'
+& $compiler '/Qp' "/DPublish=$payload" "/DSaida=$output" "/DIcone=$(Join-Path $taskRoot 'native-ui/icon.ico')" '/FZLPlay-Setup-0.2.19' $gerado
 $codigo=$LASTEXITCODE; Remove-Item -LiteralPath $gerado
 if($codigo -ne 0){throw 'Falha ao gerar instalador.'}
 $hash=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
