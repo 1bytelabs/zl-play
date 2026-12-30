@@ -1,3 +1,5 @@
+![ZL Play](assets/capa.png)
+
 # ZL Play
 
 Player de multitracks para ensaio e performance ao vivo, da 1Byte Labs. Gratuito e de código aberto.
