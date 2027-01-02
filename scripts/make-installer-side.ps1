@@ -1,5 +1,5 @@
 ﻿# Lateral do instalador (mesmo desenho do gerar.py do padrao ZL), sem depender de Python.
-param([string]$Versao='0.2.19')
+param([string]$Versao='0.2.20')
 Add-Type -AssemblyName System.Drawing
 $dir=Join-Path (Split-Path $PSScriptRoot -Parent) 'native-ui'
 $textos=@{pt=@('Suas multitracks','prontas para o palco.','versão');en=@('Your multitracks,','ready for the stage.','version');es=@('Tus multitracks','listas para el escenario.','versión')}

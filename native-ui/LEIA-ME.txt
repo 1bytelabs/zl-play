@@ -1,4 +1,4 @@
-﻿ZL Play 0.2.19
+﻿ZL Play 0.2.20
 
 Programa gratuito da 1Byte Labs. Não precisa de licença nem de ativação.
 Abra pelo atalho ZL Play.
